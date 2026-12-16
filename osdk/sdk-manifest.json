@@ -1,9 +1,9 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.network-awai-app-murakumo-v1",
   "ontologyApiName": "networkAwaiAppMurakumo",
-  "ontologySha256": "ad074cfb7c7480cd564eaefd0cbdd1b03c8aa0aba2d7122f24e6fae2a1b5a9f9",
-  "ontologyMetadataSha256": "2e425b8368e81825fbcf6d808cdda43e2a093ce6d348f771ae6b3b3233b3ef82",
-  "sdkTreeSha256": "7e0fcb96a43e432f05c86e99ef6a6f4aa64ced174586ebc6f828722db644c0b3",
+  "ontologySha256": "ab25cd2daa10af20fc55908198d1be6b7ab3da26f0714cf6765337e52c71f5e7",
+  "ontologyMetadataSha256": "ca70c5d360f645c65acac6f4e6954c935abd17ce4d7c9c33f0cba09b3cbf1272",
+  "sdkTreeSha256": "880083ec94b99924b8a0e40183c07d6d16391f2d2566dad1f044a70cbcc9b48c",
   "fileCount": 19,
   "files": [
     {
@@ -64,7 +64,7 @@
     },
     {
       "path": "sdk/ontology/objects/FleetNode.ts",
-      "sha256": "b1d5c5ee5ef37a0ced6152c96c05ae504970a92c9a2f0d3612b91156533a9c8b"
+      "sha256": "36da6a22844448f503f5aaa2e194708fde3f1d48756e5cc8e079bc435d55eed2"
     },
     {
       "path": "sdk/ontology/objects/InferenceCell.ts",
