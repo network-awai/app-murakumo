@@ -17,24 +17,32 @@ import type {
 
 export namespace AnsibleRole {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasDefaults'
-    | 'lastModifiedAt'
+    | 'isIdempotent'
+    | 'lastAppliedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'roleName'
-    | 'targetNodes'
     | 'templateCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployedServices: ClusterService.ObjectSet;
+    readonly provisionedServices: ClusterService.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +76,33 @@ export namespace AnsibleRole {
     /**
      *   property status: active
      *
-     *   display name: 'HasDefaults'
+     *   display name: 'IsIdempotent'
      */
-    readonly hasDefaults: $PropType['boolean'] | undefined;
+    readonly isIdempotent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'LastAppliedAt'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly lastAppliedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RoleName'
      */
     readonly roleName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetNodes'
-     */
-    readonly targetNodes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface AnsibleRole extends $ObjectTypeDefinition {
     strictProps: AnsibleRole.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AnsibleRole';
-    description: 'An Ansible role used to provision and configure nodes in the Murakumo fleet (cloudflared, executor, langgraph, ollama, postgres, etc.).';
+    description: 'An Ansible role definition used to provision and configure a component on fleet nodes via the ansible control plane.';
     displayName: 'Ansible Role';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface AnsibleRole extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployedServices: $ObjectMetadata.Link<ClusterService, true>;
+      provisionedServices: $ObjectMetadata.Link<ClusterService, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +211,33 @@ export interface AnsibleRole extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasDefaults'
+       *   display name: 'IsIdempotent'
        */
-      hasDefaults: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isIdempotent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'LastAppliedAt'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastAppliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RoleName'
        */
       roleName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetNodes'
-       */
-      targetNodes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

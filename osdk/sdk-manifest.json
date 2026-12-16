@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.network-awai-app-murakumo-v1",
   "ontologyApiName": "networkAwaiAppMurakumo",
-  "ontologySha256": "ab25cd2daa10af20fc55908198d1be6b7ab3da26f0714cf6765337e52c71f5e7",
-  "ontologyMetadataSha256": "ca70c5d360f645c65acac6f4e6954c935abd17ce4d7c9c33f0cba09b3cbf1272",
-  "sdkTreeSha256": "880083ec94b99924b8a0e40183c07d6d16391f2d2566dad1f044a70cbcc9b48c",
-  "fileCount": 19,
+  "ontologySha256": "3e9ae761076b47e4f7e7b31bd4a8ce384759dc44b84f9fb044fba7327f756dfb",
+  "ontologyMetadataSha256": "4937540be6a10e0276bb84bf7e88cb3eed1d06d7f1591efa7483c0b69bfcbe5d",
+  "sdkTreeSha256": "18e91f48c5e261484490a15bbab874484249d9cdde03613b2900c5f0c3b1a818",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,7 +12,7 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "268c0580fe135b9106fa1bb4f10a7e5beba92e099ccec965e28848316e02e45d"
+      "sha256": "464f896f1d62d1e300c5bffec02aed4b8227a8cf3d0fa64526448de3f6b4e5b9"
     },
     {
       "path": "sdk/ontology/actions.ts",
@@ -20,23 +20,23 @@
     },
     {
       "path": "sdk/ontology/actions/applyAnsibleRole.ts",
-      "sha256": "255d7453ce4926469b37a3ca1f03a8d4deb9e52127a47f25f908c740ed56fd07"
+      "sha256": "dc45c3761b34c0e62f7a5d12008e23f086b58022e50958c5bc032d386395adaa"
     },
     {
       "path": "sdk/ontology/actions/deployModelExpert.ts",
-      "sha256": "2c596a06c7b6df83e5128b38e99063dabd3563e30ec7c4b6943d9fe388cf60d4"
+      "sha256": "b1b6935d080111e35e767de344449b7412f47b0d74cde94b404faecefba6742d"
     },
     {
       "path": "sdk/ontology/actions/provisionFleetNode.ts",
-      "sha256": "00ff03bd3aec7cb95f1b6e5a022821ebee700cf83f018e048003c7239d4c212f"
+      "sha256": "b69db39863eb77ce5b7aefd97d53f181afd50e8a3b7e859017ad1e67ea922d28"
     },
     {
       "path": "sdk/ontology/actions/restartClusterService.ts",
-      "sha256": "67be5ea672362728745575e3d9e1fb529dec3b2626789afb0d7f2defcf1d3f6f"
+      "sha256": "2cf875bb58f9d2d0eb90f25fd456a40132fa287b177adf90f7a4f71b9142e532"
     },
     {
       "path": "sdk/ontology/actions/triggerPipelineRun.ts",
-      "sha256": "78f971778ee321e5e5016b0f12870cf49543dc3a30617a23b1c811bcb0dc4942"
+      "sha256": "e9b2f2ef20f7880ffa0eb8653bc09bd78fb956e4db2adf37c85492fbf624a95d"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "0a7d8a2763f7f5e3b6249deb25797042de662c3d24c96dc2f7338f0c163ca256"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "069400965f6c69bc6da323a601805d2bc2182a0e7a0570cf13f6662be6742727"
+      "sha256": "0e16301e2cfa639f09fc683fc3203e4a24eb8ad8e25591d973608f96c0ffc14b"
     },
     {
       "path": "sdk/ontology/objects/AnsibleRole.ts",
-      "sha256": "d1615840c76d7e6a3cc2c95663d65d02b0331da0ccc2b48ff67a8d103fd74714"
+      "sha256": "02f237d0ebf62b6cebc8c5f746290605847b72df980827ce99c6f8db49f83233"
     },
     {
       "path": "sdk/ontology/objects/ClusterService.ts",
-      "sha256": "a601f86d65da356370f8d36439d469649c7a21767d63c77d7959138f7664f68f"
+      "sha256": "207240229e837d67c2271a2ce5fa6b842901374bf6332e460cf719218387f6b8"
     },
     {
       "path": "sdk/ontology/objects/FleetNode.ts",
-      "sha256": "36da6a22844448f503f5aaa2e194708fde3f1d48756e5cc8e079bc435d55eed2"
+      "sha256": "87633853c52b3210651d1b2cd6bc53808477e52d831569f5aaaeacd259ef4949"
     },
     {
-      "path": "sdk/ontology/objects/InferenceCell.ts",
-      "sha256": "ad76510a0df1ad40991f7db52315bd903c03bce30b9aa20d26415f0450ed5453"
+      "path": "sdk/ontology/objects/LexiconContract.ts",
+      "sha256": "60d8bf8d4ec14219af1c5bb9af6edc1b8ece885ca5436441e799229fb5047f5c"
     },
     {
       "path": "sdk/ontology/objects/ModelExpert.ts",
-      "sha256": "65d86fe6d9c4bd58b151869c9bce5bab7e040c05c7fdbc4efc9533c1521575ad"
+      "sha256": "fa7144fa4e772241ceff6fcdd99540c7fe99fbb8a3017ebbc2cc973bc46939d7"
     },
     {
       "path": "sdk/ontology/objects/PipelineRun.ts",
-      "sha256": "4de28c7d8e4798b3093a5124002f95350a924a4ce8d7751fa92bef76af9c9df5"
+      "sha256": "70d4c347a4982ea8d4909bc46c2b6b8f826214c39b60d8d24d3088979a84ae5b"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "70506f2adaf690008068cd33aca946b3d41940ecf20062b6e02b30d29595d0f1"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "99d1f3c7e2a5070bcc7e90052aecee900465f7f7c5072baf0e934ea5e1636841"
     },
     {
       "path": "sdk/ontology/queries.ts",

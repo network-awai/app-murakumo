@@ -1,0 +1,78 @@
+; Markdown Documentation OaC Manifest for network-awai/app-murakumo
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.murakumoclusterops.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-murakumo")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 11)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "260320-murakumo-v2-cf-worker-design.md")
+    (:md/role :doc)
+    (:md/bytes 1354)
+    (:md/sha256 "504e50acbfaed54ec182d482bd5a5affcb913ddf569e2b7a371a04094046c450"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "260324-opus-distill-moe-student-design.md")
+    (:md/role :doc)
+    (:md/bytes 1109)
+    (:md/sha256 "1d247867c9ad79aa603940c087371a3deb0e11816a7a096ff1ada2ff9d8f2220"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "260331-murakumo-hayate-v6-pipeline-lexicon.md")
+    (:md/role :doc)
+    (:md/bytes 1596)
+    (:md/sha256 "3b23a4fc13453711db990c3d4318c0b12bfadf99a4918e1dcfb117c587945ab6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 52270)
+    (:md/sha256 "6978a19a03936443fb1bd9af40007681572e57044e39d6bc79297178f7d716f3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2936)
+    (:md/sha256 "da126fa51f529ac658dcdaf2c7c4025a4cbc8c3653cd79421ba1fc318024518e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "_archive/2026-04-18-pre-ollama/README.md")
+    (:md/role :readme)
+    (:md/bytes 788)
+    (:md/sha256 "b7cb9217cd8cb5987e301e1184399f4fd97de706edb56820e3d350fb310ef4a6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "ansible/RUNBOOK-stage-3-completion.md")
+    (:md/role :doc)
+    (:md/bytes 8911)
+    (:md/sha256 "9c03706271b38eef03cba5b96b68cb0fe87f9fa8106a9c1e49b29d23391b5e0c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "containers/llama-vulkan/README.md")
+    (:md/role :readme)
+    (:md/bytes 973)
+    (:md/sha256 "b5f67f629be4b3cd821bf70c52bba921baa9595d465feb088d6508db5041b7bf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/dapp-bundle-determination.md")
+    (:md/role :doc)
+    (:md/bytes 1493)
+    (:md/sha256 "108374f88d1e0988f6799d23011a326ff59dfb2bbcb8fe4d4e40e75ab57af152"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "k8s/llama-vulkan/README.md")
+    (:md/role :readme)
+    (:md/bytes 1175)
+    (:md/sha256 "9837638a08f22072507984115210a889e60965c392f52fdfcbf8e07960517815"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "litellm/README.md")
+    (:md/role :readme)
+    (:md/bytes 3358)
+    (:md/sha256 "ef69d1e3404867eb0e50969c582fe875702417096a2db73210a34a5b939c0bb6"))
+
+)

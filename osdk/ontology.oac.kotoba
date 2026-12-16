@@ -6,112 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-murakumo")
   (:iri-base "https://itonami.cloud/ns/murakumo-cluster-ops#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :murakumo-cluster-ops/FleetNode
     (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/hostname :murakumo-cluster-ops/cellCount :murakumo-cluster-ops/gpuType :murakumo-cluster-ops/isOnline :murakumo-cluster-ops/lastHeartbeat])
-    (:invariant "A FleetNode must have cellCount >= 1 and gpuType matching a supported Apple Silicon architecture.")
-    (:invariant "FleetNode.entityId equals the nodeId of a MurakumoFleetNode in network-awai/cloud-murakumo:osdk/ontology.mts, the canonical fleet node identity.")
-    (:meaning "governs"))
-
-  (class :murakumo-cluster-ops/InferenceCell
-    (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
-    (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/modelId :murakumo-cluster-ops/runnerType :murakumo-cluster-ops/memoryLimitMb :murakumo-cluster-ops/isActive :murakumo-cluster-ops/lastDeployedAt])
-    (:invariant "An InferenceCell's memoryLimitMb must not exceed the host FleetNode's total available memory.")
-    (:meaning "governs"))
-
-  (class :murakumo-cluster-ops/PipelineRun
-    (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
-    (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/lexiconName :murakumo-cluster-ops/status :murakumo-cluster-ops/startedAt :murakumo-cluster-ops/completedAt :murakumo-cluster-ops/durationSeconds])
-    (:invariant "A PipelineRun with status 'running' must have a non-null startedAt and a null completedAt.")
-    (:meaning "governs"))
-
-  (class :murakumo-cluster-ops/ModelExpert
-    (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
-    (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/expertName :murakumo-cluster-ops/baseModel :murakumo-cluster-ops/parameterCount :murakumo-cluster-ops/isDeployed :murakumo-cluster-ops/trainedAt])
-    (:invariant "A ModelExpert with isDeployed=true must be linked to at least one active InferenceCell.")
-    (:meaning "governs"))
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/nodeName :murakumo-cluster-ops/cellCount :murakumo-cluster-ops/gpuVramGb :murakumo-cluster-ops/isOnline :murakumo-cluster-ops/lastHeartbeat])
+    (:invariant "A FleetNode must have cellCount >= 1 and gpuVramGb > 0; nodes with isOnline=false for more than 300 seconds are flagged for quarantine.")
+    (:meaning "governor"))
 
   (class :murakumo-cluster-ops/ClusterService
     (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/serviceName :murakumo-cluster-ops/plistPath :murakumo-cluster-ops/port :murakumo-cluster-ops/isRunning :murakumo-cluster-ops/lastRestartedAt])
-    (:invariant "A ClusterService with isRunning=true must have a valid port in the range 1024-65535.")
-    (:meaning "governs"))
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/serviceName :murakumo-cluster-ops/port :murakumo-cluster-ops/isHealthy :murakumo-cluster-ops/lastRestart :murakumo-cluster-ops/ansibleRole])
+    (:invariant "A ClusterService with isHealthy=false must not serve ModelExpert requests; traffic is rerouted to healthy replicas via the LiteLLM gateway.")
+    (:meaning "guardian"))
+
+  (class :murakumo-cluster-ops/ModelExpert
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :murakumo-cluster-ops/entityId)
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/modelName :murakumo-cluster-ops/quantizationBits :murakumo-cluster-ops/vramRequiredGb :murakumo-cluster-ops/isDeployed :murakumo-cluster-ops/deployedAt])
+    (:invariant "A ModelExpert may only be deployed to a FleetNode where vramRequiredGb <= (gpuVramGb - reservedOverheadGb); placement is rejected if insuffi")
+    (:meaning "allocator"))
+
+  (class :murakumo-cluster-ops/PipelineRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :murakumo-cluster-ops/entityId)
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/pipelineName :murakumo-cluster-ops/status :murakumo-cluster-ops/startedAt :murakumo-cluster-ops/completedAt :murakumo-cluster-ops/durationSeconds])
+    (:invariant "A PipelineRun transitions strictly through pending -> running -> (completed | failed); no transition may skip the running state.")
+    (:meaning "state-machine"))
 
   (class :murakumo-cluster-ops/AnsibleRole
     (:extends [:kotoba/Resource])
-    (:implements [:murakumo-cluster-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :murakumo-cluster-ops/entityId)
-    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/roleName :murakumo-cluster-ops/templateCount :murakumo-cluster-ops/hasDefaults :murakumo-cluster-ops/lastModifiedAt :murakumo-cluster-ops/targetNodes])
-    (:invariant "An AnsibleRole with hasDefaults=true must define at least one default variable in its defaults/main.yml.")
-    (:meaning "governs"))
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/roleName :murakumo-cluster-ops/templateCount :murakumo-cluster-ops/isIdempotent :murakumo-cluster-ops/lastAppliedAt])
+    (:invariant "A LexiconContract with isPublished=false must not be referenced by any active PipelineRun; unpublished contracts are rejected at trigger tim")
+    (:meaning "validator"))
 
-  (relation :murakumo-cluster-ops/hostsCell
+  (class :murakumo-cluster-ops/LexiconContract
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :murakumo-cluster-ops/entityId)
+    (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/lexiconId :murakumo-cluster-ops/version :murakumo-cluster-ops/paramCount :murakumo-cluster-ops/isPublished :murakumo-cluster-ops/publishedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An XRPC lexicon schema defining the contract for a murakumo operation (e.g., fleetPlan, graphExtract, trainExperts)."))
+
+  (relation :murakumo-cluster-ops/hostsClusterService
     (:from :murakumo-cluster-ops/FleetNode)
-    (:to :murakumo-cluster-ops/InferenceCell)
+    (:to :murakumo-cluster-ops/ClusterService)
     (:foreign-key :murakumo-cluster-ops/entityId))
 
-  (relation :murakumo-cluster-ops/servesExpert
-    (:from :murakumo-cluster-ops/InferenceCell)
+  (relation :murakumo-cluster-ops/deploysModelExpert
+    (:from :murakumo-cluster-ops/ClusterService)
     (:to :murakumo-cluster-ops/ModelExpert)
     (:foreign-key :murakumo-cluster-ops/entityId))
 
-  (relation :murakumo-cluster-ops/executesOn
-    (:from :murakumo-cluster-ops/PipelineRun)
-    (:to :murakumo-cluster-ops/FleetNode)
+  (relation :murakumo-cluster-ops/triggersPipelineRun
+    (:from :murakumo-cluster-ops/LexiconContract)
+    (:to :murakumo-cluster-ops/PipelineRun)
     (:foreign-key :murakumo-cluster-ops/entityId))
 
-  (relation :murakumo-cluster-ops/deploysService
+  (relation :murakumo-cluster-ops/provisionsAnsibleRole
     (:from :murakumo-cluster-ops/AnsibleRole)
     (:to :murakumo-cluster-ops/ClusterService)
     (:foreign-key :murakumo-cluster-ops/entityId))
 
-  (relation :murakumo-cluster-ops/routesTo
-    (:from :murakumo-cluster-ops/ClusterService)
-    (:to :murakumo-cluster-ops/InferenceCell)
+  (relation :murakumo-cluster-ops/executesOnFleetNode
+    (:from :murakumo-cluster-ops/PipelineRun)
+    (:to :murakumo-cluster-ops/FleetNode)
     (:foreign-key :murakumo-cluster-ops/entityId))
+
+  (cross-relation :murakumo-cluster-ops/murakumoClusterOpsToRepositoryAnchor
+    (:from :murakumo-cluster-ops/FleetNode)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :murakumo-cluster-ops/repositoryAnchorId))
+
+  (cross-relation :murakumo-cluster-ops/murakumoClusterOpsToCanonicalParent
+    (:from :murakumo-cluster-ops/FleetNode)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :murakumo-cluster-ops/canonicalTargetId))
 
   (action :murakumo-cluster-ops/provision-fleet-node
     (:target :murakumo-cluster-ops/FleetNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new Mac-mini node into the Murakumo fleet and trigger Ansible provisioning via the custom kubelet."))
+    (:meaning "Register a new Mac-mini node into the murakumo fleet, applying base Ansible roles and enabling tailmesh connectivity."))
 
   (action :murakumo-cluster-ops/deploy-model-expert
     (:target :murakumo-cluster-ops/ModelExpert)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploy a trained MoE expert to an inference cell on the fleet using the kotodama-cell-runner launchd service."))
-
-  (action :murakumo-cluster-ops/trigger-pipeline-run
-    (:target :murakumo-cluster-ops/PipelineRun)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract."))
+    (:meaning "Deploy a distilled MoE student model to a fleet node via Ollama or LiteLLM, validating VRAM availability before placement."))
 
   (action :murakumo-cluster-ops/restart-cluster-service
     (:target :murakumo-cluster-ops/ClusterService)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Restart a launchd-managed service (LiteLLM, Cloudflare Worker, executor, LangGraph) on the target node."))
+    (:meaning "Restart a launchd-managed service on its hosting node and re-run the health-check probe."))
+
+  (action :murakumo-cluster-ops/trigger-pipeline-run
+    (:target :murakumo-cluster-ops/PipelineRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator."))
 
   (action :murakumo-cluster-ops/apply-ansible-role
     (:target :murakumo-cluster-ops/AnsibleRole)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions."))
+    (:meaning "Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks."))
 
 )

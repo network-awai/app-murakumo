@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FleetNode } from './FleetNode.js';
-import type { ModelExpert } from './ModelExpert.js';
-import type { ClusterService } from './ClusterService.js';
+import type { PipelineRun } from './PipelineRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +15,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace InferenceCell {
+export namespace LexiconContract {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastDeployedAt'
-    | 'memoryLimitMb'
-    | 'modelId'
-    | 'runnerType'
+    | 'isPublished'
+    | 'lexiconId'
+    | 'ontologyVerificationState'
+    | 'paramCount'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'version';
 
   export interface Links {
-    readonly hostNode: $SingleLinkAccessor<FleetNode>;
-    readonly routingService: $SingleLinkAccessor<ClusterService>;
-    readonly servedExperts: ModelExpert.ObjectSet;
+    readonly triggeredRuns: PipelineRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,33 +77,39 @@ export namespace InferenceCell {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsPublished'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'LexiconId'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly lexiconId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemoryLimitMb'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly memoryLimitMb: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelId'
+     *   display name: 'ParamCount'
      */
-    readonly modelId: $PropType['string'] | undefined;
+    readonly paramCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunnerType'
+     *   display name: 'PublishedAt'
      */
-    readonly runnerType: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,38 +122,44 @@ export namespace InferenceCell {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Version'
+     */
+    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<InferenceCell, InferenceCell.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<LexiconContract, LexiconContract.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InferenceCell.Props = keyof InferenceCell.Props,
-  > = $Osdk.Instance<InferenceCell, OPTIONS, K>;
+    K extends keyof LexiconContract.Props = keyof LexiconContract.Props,
+  > = $Osdk.Instance<LexiconContract, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InferenceCell.Props = keyof InferenceCell.Props,
+    K extends keyof LexiconContract.Props = keyof LexiconContract.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface InferenceCell extends $ObjectTypeDefinition {
+export interface LexiconContract extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'InferenceCell';
+  apiName: 'LexiconContract';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: InferenceCell.ObjectSet;
-    props: InferenceCell.Props;
-    linksType: InferenceCell.Links;
-    strictProps: InferenceCell.StrictProps;
+    objectSet: LexiconContract.ObjectSet;
+    props: LexiconContract.Props;
+    linksType: LexiconContract.Links;
+    strictProps: LexiconContract.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'InferenceCell';
-    description: 'A logical unit of compute capacity within a fleet node, running a specific model via kotodama-cell-runner.';
-    displayName: 'Inference Cell';
+    apiName: 'LexiconContract';
+    description: 'An XRPC lexicon schema defining the contract for a murakumo operation (e.g., fleetPlan, graphExtract, trainExperts).';
+    displayName: 'Lexicon Contract';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,20 +167,24 @@ export interface InferenceCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostNode: $ObjectMetadata.Link<FleetNode, false>;
-      routingService: $ObjectMetadata.Link<ClusterService, false>;
-      servedExperts: $ObjectMetadata.Link<ModelExpert, true>;
+      triggeredRuns: $ObjectMetadata.Link<PipelineRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,33 +218,39 @@ export interface InferenceCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsPublished'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'LexiconId'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lexiconId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemoryLimitMb'
+       *   display name: 'OntologyVerificationState'
        */
-      memoryLimitMb: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelId'
+       *   display name: 'ParamCount'
        */
-      modelId: $PropertyDef<'string', 'nullable', 'single'>;
+      paramCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunnerType'
+       *   display name: 'PublishedAt'
        */
-      runnerType: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,8 +263,14 @@ export interface InferenceCell extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Version'
+       */
+      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.InferenceCell';
+    rid: 'ri.LexiconContract';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -245,13 +278,13 @@ export interface InferenceCell extends $ObjectTypeDefinition {
   };
 }
 
-export const InferenceCell = {
+export const LexiconContract = {
   type: 'object',
-  apiName: 'InferenceCell',
+  apiName: 'LexiconContract',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.InferenceCell',
+    rid: 'ri.LexiconContract',
   },
-} satisfies InferenceCell & { internalDoNotUseMetadata: { rid: string } } as InferenceCell;
+} satisfies LexiconContract & { internalDoNotUseMetadata: { rid: string } } as LexiconContract;
