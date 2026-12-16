@@ -84,7 +84,7 @@ export const objFleetNode = defineObject({
   apiName: "FleetNode",
   displayName: "Fleet Node",
   pluralDisplayName: "Fleet Nodes",
-  description: "A physical Mac-mini node in the Murakumo fleet managed by the custom Rust kubelet and launchd control plane.",
+  description: "Cluster-ops view of a Murakumo fleet node (custom Rust kubelet and launchd control plane). Node identity is canonical in network-awai/cloud-murakumo:osdk/ontology.mts MurakumoFleetNode; entityId equals its nodeId.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,

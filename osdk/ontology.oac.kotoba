@@ -16,6 +16,7 @@
     (:primary-key :murakumo-cluster-ops/entityId)
     (:required [:murakumo-cluster-ops/entityId :murakumo-cluster-ops/hostname :murakumo-cluster-ops/cellCount :murakumo-cluster-ops/gpuType :murakumo-cluster-ops/isOnline :murakumo-cluster-ops/lastHeartbeat])
     (:invariant "A FleetNode must have cellCount >= 1 and gpuType matching a supported Apple Silicon architecture.")
+    (:invariant "FleetNode.entityId equals the nodeId of a MurakumoFleetNode in network-awai/cloud-murakumo:osdk/ontology.mts, the canonical fleet node identity.")
     (:meaning "governs"))
 
   (class :murakumo-cluster-ops/InferenceCell
