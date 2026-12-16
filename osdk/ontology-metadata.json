@@ -2,7 +2,7 @@
   "actionTypes": {
     "apply-ansible-role": {
       "apiName": "apply-ansible-role",
-      "description": "Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions.",
+      "description": "Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks.",
       "displayName": "Apply Ansible Role",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,21 +109,39 @@
             }
           }
         },
-        "hasDefaults": {
+        "isIdempotent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasDefaults",
+          "displayName": "IsIdempotent",
           "required": true,
           "typeClasses": []
         },
-        "lastModifiedAt": {
+        "lastAppliedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModifiedAt",
+          "displayName": "LastAppliedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -125,15 +152,6 @@
           "description": "",
           "displayName": "RoleName",
           "required": true,
-          "typeClasses": []
-        },
-        "targetNodes": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetNodes",
-          "required": false,
           "typeClasses": []
         },
         "templateCount": {
@@ -169,7 +187,7 @@
     },
     "deploy-model-expert": {
       "apiName": "deploy-model-expert",
-      "description": "Deploy a trained MoE expert to an inference cell on the fleet using the kotodama-cell-runner launchd service.",
+      "description": "Deploy a distilled MoE student model to a fleet node via Ollama or LiteLLM, validating VRAM availability before placement.",
       "displayName": "Deploy Model Expert",
       "operations": [
         {
@@ -178,13 +196,13 @@
         }
       ],
       "parameters": {
-        "baseModel": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BaseModel",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -194,6 +212,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -240,15 +267,6 @@
               }
             }
           }
-        },
-        "expertName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExpertName",
-          "required": true,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -294,21 +312,39 @@
           "required": false,
           "typeClasses": []
         },
-        "parameterCount": {
+        "modelName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModelName",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "quantizationBits": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ParameterCount",
+          "displayName": "QuantizationBits",
           "required": true,
           "typeClasses": []
         },
-        "trainedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TrainedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -329,6 +365,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "vramRequiredGb": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "VramRequiredGb",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-model-expert",
@@ -336,7 +381,7 @@
     },
     "provision-fleet-node": {
       "apiName": "provision-fleet-node",
-      "description": "Register a new Mac-mini node into the Murakumo fleet and trigger Ansible provisioning via the custom kubelet.",
+      "description": "Register a new Mac-mini node into the murakumo fleet, applying base Ansible roles and enabling tailmesh connectivity.",
       "displayName": "Provision Fleet Node",
       "operations": [
         {
@@ -345,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "cellCount": {
           "dataType": {
             "type": "integer"
@@ -443,21 +497,12 @@
             }
           }
         },
-        "gpuType": {
+        "gpuVramGb": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "GpuType",
-          "required": true,
-          "typeClasses": []
-        },
-        "hostname": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Hostname",
+          "displayName": "GpuVramGb",
           "required": true,
           "typeClasses": []
         },
@@ -476,6 +521,33 @@
           },
           "description": "",
           "displayName": "LastHeartbeat",
+          "required": false,
+          "typeClasses": []
+        },
+        "nodeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NodeName",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +575,7 @@
     },
     "restart-cluster-service": {
       "apiName": "restart-cluster-service",
-      "description": "Restart a launchd-managed service (LiteLLM, Cloudflare Worker, executor, LangGraph) on the target node.",
+      "description": "Restart a launchd-managed service on its hosting node and re-run the health-check probe.",
       "displayName": "Restart Cluster Service",
       "operations": [
         {
@@ -512,6 +584,24 @@
         }
       ],
       "parameters": {
+        "ansibleRole": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AnsibleRole",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,31 +691,31 @@
             }
           }
         },
-        "isRunning": {
+        "isHealthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRunning",
-          "required": false,
+          "displayName": "IsHealthy",
+          "required": true,
           "typeClasses": []
         },
-        "lastRestartedAt": {
+        "lastRestart": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRestartedAt",
+          "displayName": "LastRestart",
           "required": false,
           "typeClasses": []
         },
-        "plistPath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlistPath",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "port": {
@@ -635,6 +725,15 @@
           "description": "",
           "displayName": "Port",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "serviceName": {
@@ -670,7 +769,7 @@
     },
     "trigger-pipeline-run": {
       "apiName": "trigger-pipeline-run",
-      "description": "Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract.",
+      "description": "Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator.",
       "displayName": "Trigger Pipeline Run",
       "operations": [
         {
@@ -679,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -699,7 +807,7 @@
         },
         "durationSeconds": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
           "displayName": "DurationSeconds",
@@ -786,13 +894,31 @@
             }
           }
         },
-        "lexiconName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LexiconName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pipelineName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PipelineName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -838,117 +964,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-murakumo under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AnsibleRole": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,10 +1075,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployedServices",
+          "apiName": "provisionedServices",
           "cardinality": "MANY",
-          "displayName": "deployedServices",
-          "linkTypeRid": "ri.AnsibleRole.deploys-service.ClusterService",
+          "displayName": "provisionedServices",
+          "linkTypeRid": "ri.AnsibleRole.provisions-ansible-role.ClusterService",
           "objectTypeApiName": "ClusterService",
           "status": "ACTIVE"
         }
@@ -969,7 +1087,7 @@
         "aliases": [],
         "apiName": "AnsibleRole",
         "datasources": [],
-        "description": "An Ansible role used to provision and configure nodes in the Murakumo fleet (cloudflared, executor, langgraph, ollama, postgres, etc.).",
+        "description": "An Ansible role definition used to provision and configure a component on fleet nodes via the ansible control plane.",
         "displayName": "Ansible Role",
         "icon": {
           "color": "#2D72D2",
@@ -979,6 +1097,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnsibleRole.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1039,24 +1169,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasDefaults": {
+          "isIdempotent": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasDefaults",
-            "rid": "ri.AnsibleRole.hasDefaults",
+            "displayName": "IsIdempotent",
+            "rid": "ri.AnsibleRole.isIdempotent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "lastAppliedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.AnsibleRole.lastModifiedAt",
+            "displayName": "LastAppliedAt",
+            "rid": "ri.AnsibleRole.lastAppliedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnsibleRole.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnsibleRole.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1069,18 +1223,6 @@
             },
             "displayName": "RoleName",
             "rid": "ri.AnsibleRole.roleName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetNodes": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TargetNodes",
-            "rid": "ri.AnsibleRole.targetNodes",
             "status": {
               "type": "active"
             },
@@ -1133,7 +1275,7 @@
     "ClusterService": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,20 +1284,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployingRole",
+          "apiName": "hostingNode",
           "cardinality": "ONE",
-          "displayName": "deployingRole",
+          "displayName": "hostingNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnsibleRole.deploys-service.ClusterService",
-          "objectTypeApiName": "AnsibleRole",
+          "linkTypeRid": "ri.FleetNode.hosts-cluster-service.ClusterService",
+          "objectTypeApiName": "FleetNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "routedCells",
+          "apiName": "servedExperts",
           "cardinality": "MANY",
-          "displayName": "routedCells",
-          "linkTypeRid": "ri.ClusterService.routes-to.InferenceCell",
-          "objectTypeApiName": "InferenceCell",
+          "displayName": "servedExperts",
+          "linkTypeRid": "ri.ClusterService.deploys-model-expert.ModelExpert",
+          "objectTypeApiName": "ModelExpert",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "provisioningRole",
+          "cardinality": "ONE",
+          "displayName": "provisioningRole",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AnsibleRole.provisions-ansible-role.ClusterService",
+          "objectTypeApiName": "AnsibleRole",
           "status": "ACTIVE"
         }
       ],
@@ -1163,7 +1314,7 @@
         "aliases": [],
         "apiName": "ClusterService",
         "datasources": [],
-        "description": "A launchd-managed service in the Murakumo control plane (LiteLLM gateway, Cloudflare Worker, executor, LangGraph).",
+        "description": "A launchd-managed service (ollama, litellm, langgraph, executor, cloudflared) running on one or more fleet nodes.",
         "displayName": "Cluster Service",
         "icon": {
           "color": "#2D72D2",
@@ -1173,6 +1324,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "ansibleRole": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AnsibleRole",
+            "rid": "ri.ClusterService.ansibleRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClusterService.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1233,36 +1408,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRunning": {
+          "isHealthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRunning",
-            "rid": "ri.ClusterService.isRunning",
+            "displayName": "IsHealthy",
+            "rid": "ri.ClusterService.isHealthy",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRestartedAt": {
+          "lastRestart": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRestartedAt",
-            "rid": "ri.ClusterService.lastRestartedAt",
+            "displayName": "LastRestart",
+            "rid": "ri.ClusterService.lastRestart",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "plistPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlistPath",
-            "rid": "ri.ClusterService.plistPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClusterService.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1275,6 +1450,18 @@
             },
             "displayName": "Port",
             "rid": "ri.ClusterService.port",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClusterService.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1327,7 +1514,7 @@
     "FleetNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1336,11 +1523,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedCells",
+          "apiName": "hostedServices",
           "cardinality": "MANY",
-          "displayName": "hostedCells",
-          "linkTypeRid": "ri.FleetNode.hosts-cell.InferenceCell",
-          "objectTypeApiName": "InferenceCell",
+          "displayName": "hostedServices",
+          "linkTypeRid": "ri.FleetNode.hosts-cluster-service.ClusterService",
+          "objectTypeApiName": "ClusterService",
           "status": "ACTIVE"
         },
         {
@@ -1348,8 +1535,26 @@
           "cardinality": "ONE",
           "displayName": "executionNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PipelineRun.executes-on.FleetNode",
+          "linkTypeRid": "ri.PipelineRun.executes-on-fleet-node.FleetNode",
           "objectTypeApiName": "PipelineRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.murakumo-cluster-ops-to-repository-anchor.FleetNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.murakumo-cluster-ops-to-canonical-parent.FleetNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1357,7 +1562,7 @@
         "aliases": [],
         "apiName": "FleetNode",
         "datasources": [],
-        "description": "Cluster-ops view of a Murakumo fleet node (custom Rust kubelet and launchd control plane). Node identity is canonical in network-awai/cloud-murakumo:osdk/ontology.mts MurakumoFleetNode; entityId equals its nodeId.",
+        "description": "A physical Mac-mini node in the murakumo fleet managed by the custom Rust kubelet and launchd control plane.",
         "displayName": "Fleet Node",
         "icon": {
           "color": "#2D72D2",
@@ -1367,6 +1572,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FleetNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "cellCount": {
             "dataType": {
               "type": "integer"
@@ -1439,24 +1656,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gpuType": {
+          "gpuVramGb": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "GpuType",
-            "rid": "ri.FleetNode.gpuType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "hostname": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Hostname",
-            "rid": "ri.FleetNode.hostname",
+            "displayName": "GpuVramGb",
+            "rid": "ri.FleetNode.gpuVramGb",
             "status": {
               "type": "active"
             },
@@ -1481,6 +1686,42 @@
             },
             "displayName": "LastHeartbeat",
             "rid": "ri.FleetNode.lastHeartbeat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "nodeName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "NodeName",
+            "rid": "ri.FleetNode.nodeName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FleetNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FleetNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1518,10 +1759,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "InferenceCell": {
+    "LexiconContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1530,38 +1771,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostNode",
-          "cardinality": "ONE",
-          "displayName": "hostNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FleetNode.hosts-cell.InferenceCell",
-          "objectTypeApiName": "FleetNode",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "servedExperts",
+          "apiName": "triggeredRuns",
           "cardinality": "MANY",
-          "displayName": "servedExperts",
-          "linkTypeRid": "ri.InferenceCell.serves-expert.ModelExpert",
-          "objectTypeApiName": "ModelExpert",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "routingService",
-          "cardinality": "ONE",
-          "displayName": "routingService",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ClusterService.routes-to.InferenceCell",
-          "objectTypeApiName": "ClusterService",
+          "displayName": "triggeredRuns",
+          "linkTypeRid": "ri.LexiconContract.triggers-pipeline-run.PipelineRun",
+          "objectTypeApiName": "PipelineRun",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "InferenceCell",
+        "apiName": "LexiconContract",
         "datasources": [],
-        "description": "A logical unit of compute capacity within a fleet node, running a specific model via kotodama-cell-runner.",
-        "displayName": "Inference Cell",
+        "description": "An XRPC lexicon schema defining the contract for a murakumo operation (e.g., fleetPlan, graphExtract, trainExperts).",
+        "displayName": "Lexicon Contract",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1570,12 +1793,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LexiconContract.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.InferenceCell.createdAt",
+            "rid": "ri.LexiconContract.createdAt",
             "status": {
               "type": "active"
             },
@@ -1587,7 +1822,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.InferenceCell.egressPermitted",
+            "rid": "ri.LexiconContract.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1599,7 +1834,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.InferenceCell.entityId",
+            "rid": "ri.LexiconContract.entityId",
             "status": {
               "type": "active"
             },
@@ -1611,7 +1846,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.InferenceCell.executionMode",
+            "rid": "ri.LexiconContract.executionMode",
             "status": {
               "type": "active"
             },
@@ -1623,67 +1858,79 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.InferenceCell.governanceStatus",
+            "rid": "ri.LexiconContract.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.InferenceCell.isActive",
+            "displayName": "IsPublished",
+            "rid": "ri.LexiconContract.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastDeployedAt": {
+          "lexiconId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastDeployedAt",
-            "rid": "ri.InferenceCell.lastDeployedAt",
+            "displayName": "LexiconId",
+            "rid": "ri.LexiconContract.lexiconId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "memoryLimitMb": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LexiconContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "paramCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "MemoryLimitMb",
-            "rid": "ri.InferenceCell.memoryLimitMb",
+            "displayName": "ParamCount",
+            "rid": "ri.LexiconContract.paramCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelId": {
+          "publishedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "ModelId",
-            "rid": "ri.InferenceCell.modelId",
+            "displayName": "PublishedAt",
+            "rid": "ri.LexiconContract.publishedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runnerType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunnerType",
-            "rid": "ri.InferenceCell.runnerType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LexiconContract.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1695,7 +1942,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.InferenceCell.updatedAt",
+            "rid": "ri.LexiconContract.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1707,7 +1954,19 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.InferenceCell.validationDigest",
+            "rid": "ri.LexiconContract.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "version": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Version",
+            "rid": "ri.LexiconContract.version",
             "status": {
               "type": "active"
             },
@@ -1715,7 +1974,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.InferenceCell",
+        "rid": "ri.LexiconContract",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1724,7 +1983,7 @@
     "ModelExpert": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1733,12 +1992,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingCell",
+          "apiName": "servingService",
           "cardinality": "ONE",
-          "displayName": "servingCell",
+          "displayName": "servingService",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceCell.serves-expert.ModelExpert",
-          "objectTypeApiName": "InferenceCell",
+          "linkTypeRid": "ri.ClusterService.deploys-model-expert.ModelExpert",
+          "objectTypeApiName": "ClusterService",
           "status": "ACTIVE"
         }
       ],
@@ -1746,7 +2005,7 @@
         "aliases": [],
         "apiName": "ModelExpert",
         "datasources": [],
-        "description": "A distilled MoE student expert produced by the Opus distillation pipeline, registered in the fleet-models roster.",
+        "description": "A distilled MoE student model or expert shard deployed to a fleet node for inference via LiteLLM or Ollama.",
         "displayName": "Model Expert",
         "icon": {
           "color": "#2D72D2",
@@ -1756,12 +2015,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "baseModel": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BaseModel",
-            "rid": "ri.ModelExpert.baseModel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ModelExpert.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1774,6 +2033,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ModelExpert.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.ModelExpert.deployedAt",
             "status": {
               "type": "active"
             },
@@ -1816,18 +2087,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expertName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExpertName",
-            "rid": "ri.ModelExpert.expertName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1852,24 +2111,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parameterCount": {
+          "modelName": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ParameterCount",
-            "rid": "ri.ModelExpert.parameterCount",
+            "displayName": "ModelName",
+            "rid": "ri.ModelExpert.modelName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trainedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "TrainedAt",
-            "rid": "ri.ModelExpert.trainedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ModelExpert.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "quantizationBits": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "QuantizationBits",
+            "rid": "ri.ModelExpert.quantizationBits",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ModelExpert.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1899,6 +2182,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "vramRequiredGb": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "VramRequiredGb",
+            "rid": "ri.ModelExpert.vramRequiredGb",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ModelExpert",
@@ -1910,7 +2205,7 @@
     "PipelineRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1919,10 +2214,19 @@
       },
       "linkTypes": [
         {
+          "apiName": "triggeringContract",
+          "cardinality": "ONE",
+          "displayName": "triggeringContract",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LexiconContract.triggers-pipeline-run.PipelineRun",
+          "objectTypeApiName": "LexiconContract",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "executedRuns",
           "cardinality": "MANY",
           "displayName": "executedRuns",
-          "linkTypeRid": "ri.PipelineRun.executes-on.FleetNode",
+          "linkTypeRid": "ri.PipelineRun.executes-on-fleet-node.FleetNode",
           "objectTypeApiName": "FleetNode",
           "status": "ACTIVE"
         }
@@ -1931,7 +2235,7 @@
         "aliases": [],
         "apiName": "PipelineRun",
         "datasources": [],
-        "description": "An execution instance of a Murakumo pipeline (e.g., evalV6, trainExperts, optimizeCycle) tracked via XRPC lexicons.",
+        "description": "An execution instance of a murakumo pipeline (plan, run, optimize, train, eval, score) orchestrated via LangGraph.",
         "displayName": "Pipeline Run",
         "icon": {
           "color": "#2D72D2",
@@ -1941,6 +2245,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PipelineRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1967,7 +2283,7 @@
           },
           "durationSeconds": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
             "displayName": "DurationSeconds",
             "rid": "ri.PipelineRun.durationSeconds",
@@ -2025,12 +2341,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lexiconName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LexiconName",
-            "rid": "ri.PipelineRun.lexiconName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PipelineRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pipelineName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineName",
+            "rid": "ri.PipelineRun.pipelineName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PipelineRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2431,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "murakumoClusterOpsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "murakumoClusterOpsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.murakumo-cluster-ops-to-repository-anchor.FleetNode",
+          "objectTypeApiName": "FleetNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "murakumoClusterOpsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "murakumoClusterOpsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.murakumo-cluster-ops-to-canonical-parent.FleetNode",
+          "objectTypeApiName": "FleetNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppMurakumo",
-    "description": "Ontology for the Murakumo Mac-mini fleet, custom kubelet control plane, and inference pipeline orchestration across heterogeneous GPU nodes.",
-    "displayName": "Murakumo Distributed Cluster Ontology",
+    "description": "Ontology for the etzhayyim distributed Mac-mini fleet, custom kubelet, and launchd control plane governing inference cells, model experts, and pipeline execution.",
+    "displayName": "Murakumo Cluster Operations",
     "rid": "ri.ontology.main.ontology.network-awai-app-murakumo-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

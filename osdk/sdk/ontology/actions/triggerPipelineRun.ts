@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerPipelineRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -27,7 +33,7 @@ export namespace triggerPipelineRun {
       displayName: 'DurationSeconds';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,10 +59,22 @@ export namespace triggerPipelineRun {
       nullable: false;
       type: 'string';
     };
-    lexiconName: {
-      displayName: 'LexiconName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pipelineName: {
+      displayName: 'PipelineName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     startedAt: {
@@ -86,14 +104,16 @@ export namespace triggerPipelineRun {
   };
 
   /**
-   * Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract.
+   * Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly durationSeconds?: ActionParam.PrimitiveType<'double'> | null;
+    readonly durationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,7 +123,11 @@ export namespace triggerPipelineRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lexiconName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pipelineName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +141,7 @@ export namespace triggerPipelineRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract.
+     * Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerPipelineRun.Params,
@@ -132,20 +156,23 @@ export namespace triggerPipelineRun {
 }
 
 /**
- * Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract.
+ * Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [durationSeconds]
+ * @param {ActionParam.PrimitiveType<"integer">} [durationSeconds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} lexiconName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pipelineName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,7 +181,7 @@ export namespace triggerPipelineRun {
 export interface triggerPipelineRun extends ActionDefinition<triggerPipelineRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerPipelineRun';
-    description: 'Initiate a new pipeline execution (evalV6, trainExperts, optimizeCycle) via the XRPC lexicon contract.';
+    description: 'Initiate a new pipeline execution (plan, run, optimize, train, eval, or score) via the LangGraph orchestrator.';
     displayName: 'Trigger Pipeline Run';
     modifiedEntities: {
       PipelineRun: {

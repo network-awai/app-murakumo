@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InferenceCell } from './InferenceCell.js';
+import type { ClusterService } from './ClusterService.js';
 import type { PipelineRun } from './PipelineRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,36 @@ import type {
 
 export namespace FleetNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cellCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'gpuType'
-    | 'hostname'
+    | 'gpuVramGb'
     | 'isOnline'
     | 'lastHeartbeat'
+    | 'nodeName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly executionNode: $SingleLinkAccessor<PipelineRun>;
-    readonly hostedCells: InferenceCell.ObjectSet;
+    readonly hostedServices: ClusterService.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +89,9 @@ export namespace FleetNode {
     /**
      *   property status: active
      *
-     *   display name: 'GpuType'
+     *   display name: 'GpuVramGb'
      */
-    readonly gpuType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Hostname'
-     */
-    readonly hostname: $PropType['string'] | undefined;
+    readonly gpuVramGb: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +104,24 @@ export namespace FleetNode {
      *   display name: 'LastHeartbeat'
      */
     readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'NodeName'
+     */
+    readonly nodeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface FleetNode extends $ObjectTypeDefinition {
     strictProps: FleetNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FleetNode';
-    description: 'Cluster-ops view of a Murakumo fleet node (custom Rust kubelet and launchd control plane). Node identity is canonical in network-awai/cloud-murakumo:osdk/ontology.mts MurakumoFleetNode; entityId equals its nodeId.';
+    description: 'A physical Mac-mini node in the murakumo fleet managed by the custom Rust kubelet and launchd control plane.';
     displayName: 'Fleet Node';
     icon: {
       type: 'blueprint';
@@ -148,19 +173,27 @@ export interface FleetNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       executionNode: $ObjectMetadata.Link<PipelineRun, false>;
-      hostedCells: $ObjectMetadata.Link<InferenceCell, true>;
+      hostedServices: $ObjectMetadata.Link<ClusterService, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +233,9 @@ export interface FleetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GpuType'
+       *   display name: 'GpuVramGb'
        */
-      gpuType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Hostname'
-       */
-      hostname: $PropertyDef<'string', 'nullable', 'single'>;
+      gpuVramGb: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +248,24 @@ export interface FleetNode extends $ObjectTypeDefinition {
        *   display name: 'LastHeartbeat'
        */
       lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'NodeName'
+       */
+      nodeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyAnsibleRole {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,28 +47,34 @@ export namespace applyAnsibleRole {
       nullable: false;
       type: 'string';
     };
-    hasDefaults: {
-      displayName: 'HasDefaults';
+    isIdempotent: {
+      displayName: 'IsIdempotent';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastModifiedAt: {
-      displayName: 'LastModifiedAt';
+    lastAppliedAt: {
+      displayName: 'LastAppliedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     roleName: {
       displayName: 'RoleName';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    targetNodes: {
-      displayName: 'TargetNodes';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     templateCount: {
@@ -86,9 +98,11 @@ export namespace applyAnsibleRole {
   };
 
   /**
-   * Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions.
+   * Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,13 +113,15 @@ export namespace applyAnsibleRole {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasDefaults: ActionParam.PrimitiveType<'boolean'>;
+    readonly isIdempotent: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastAppliedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly roleName: ActionParam.PrimitiveType<'string'>;
-
-    readonly targetNodes?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly templateCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +133,7 @@ export namespace applyAnsibleRole {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions.
+     * Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyAnsibleRole.Params,
@@ -132,21 +148,23 @@ export namespace applyAnsibleRole {
 }
 
 /**
- * Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions.
+ * Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasDefaults
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isIdempotent
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastAppliedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} roleName
- * @param {ActionParam.PrimitiveType<"string">} [targetNodes]
  * @param {ActionParam.PrimitiveType<"integer">} templateCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace applyAnsibleRole {
 export interface applyAnsibleRole extends ActionDefinition<applyAnsibleRole.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyAnsibleRole';
-    description: 'Execute an Ansible role against target fleet nodes to update configuration, templates, or service definitions.';
+    description: 'Apply an Ansible role to all matching fleet nodes, rendering Jinja2 templates and executing idempotent tasks.';
     displayName: 'Apply Ansible Role';
     modifiedEntities: {
       AnsibleRole: {

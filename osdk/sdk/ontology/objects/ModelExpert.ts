@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InferenceCell } from './InferenceCell.js';
+import type { ClusterService } from './ClusterService.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,45 @@ import type {
 
 export namespace ModelExpert {
   export type PropertyKeys =
-    | 'baseModel'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'expertName'
     | 'governanceStatus'
     | 'isDeployed'
-    | 'parameterCount'
-    | 'trainedAt'
+    | 'modelName'
+    | 'ontologyVerificationState'
+    | 'quantizationBits'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'vramRequiredGb';
 
   export interface Links {
-    readonly servingCell: $SingleLinkAccessor<InferenceCell>;
+    readonly servingService: $SingleLinkAccessor<ClusterService>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BaseModel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly baseModel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +77,6 @@ export namespace ModelExpert {
     /**
      *   property status: active
      *
-     *   display name: 'ExpertName'
-     */
-    readonly expertName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -86,15 +89,27 @@ export namespace ModelExpert {
     /**
      *   property status: active
      *
-     *   display name: 'ParameterCount'
+     *   display name: 'ModelName'
      */
-    readonly parameterCount: $PropType['integer'] | undefined;
+    readonly modelName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrainedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly trainedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QuantizationBits'
+     */
+    readonly quantizationBits: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +122,12 @@ export namespace ModelExpert {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VramRequiredGb'
+     */
+    readonly vramRequiredGb: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface ModelExpert extends $ObjectTypeDefinition {
     strictProps: ModelExpert.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ModelExpert';
-    description: 'A distilled MoE student expert produced by the Opus distillation pipeline, registered in the fleet-models roster.';
+    description: 'A distilled MoE student model or expert shard deployed to a fleet node for inference via LiteLLM or Ollama.';
     displayName: 'Model Expert';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ModelExpert extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servingCell: $ObjectMetadata.Link<InferenceCell, false>;
+      servingService: $ObjectMetadata.Link<ClusterService, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,21 @@ export interface ModelExpert extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BaseModel'
+       *   display name: 'CanonicalTargetId'
        */
-      baseModel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +218,6 @@ export interface ModelExpert extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpertName'
-       */
-      expertName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +230,27 @@ export interface ModelExpert extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParameterCount'
+       *   display name: 'ModelName'
        */
-      parameterCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      modelName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrainedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      trainedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QuantizationBits'
+       */
+      quantizationBits: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +263,12 @@ export interface ModelExpert extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VramRequiredGb'
+       */
+      vramRequiredGb: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.ModelExpert';
     status: 'ACTIVE';

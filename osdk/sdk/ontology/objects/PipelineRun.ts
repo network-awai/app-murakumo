@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { LexiconContract } from './LexiconContract.js';
 import type { FleetNode } from './FleetNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,6 +18,7 @@ import type {
 
 export namespace PipelineRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'durationSeconds'
@@ -24,7 +26,9 @@ export namespace PipelineRun {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lexiconName'
+    | 'ontologyVerificationState'
+    | 'pipelineName'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'status'
     | 'updatedAt'
@@ -32,9 +36,16 @@ export namespace PipelineRun {
 
   export interface Links {
     readonly executedRuns: FleetNode.ObjectSet;
+    readonly triggeringContract: $SingleLinkAccessor<LexiconContract>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,7 +63,7 @@ export namespace PipelineRun {
      *
      *   display name: 'DurationSeconds'
      */
-    readonly durationSeconds: $PropType['double'] | undefined;
+    readonly durationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +91,21 @@ export namespace PipelineRun {
     /**
      *   property status: active
      *
-     *   display name: 'LexiconName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lexiconName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineName'
+     */
+    readonly pipelineName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface PipelineRun extends $ObjectTypeDefinition {
     strictProps: PipelineRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PipelineRun';
-    description: 'An execution instance of a Murakumo pipeline (e.g., evalV6, trainExperts, optimizeCycle) tracked via XRPC lexicons.';
+    description: 'An execution instance of a murakumo pipeline (plan, run, optimize, train, eval, score) orchestrated via LangGraph.';
     displayName: 'Pipeline Run';
     icon: {
       type: 'blueprint';
@@ -146,18 +169,25 @@ export interface PipelineRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       executedRuns: $ObjectMetadata.Link<FleetNode, true>;
+      triggeringContract: $ObjectMetadata.Link<LexiconContract, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,7 +205,7 @@ export interface PipelineRun extends $ObjectTypeDefinition {
        *
        *   display name: 'DurationSeconds'
        */
-      durationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +233,21 @@ export interface PipelineRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LexiconName'
+       *   display name: 'OntologyVerificationState'
        */
-      lexiconName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineName'
+       */
+      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
